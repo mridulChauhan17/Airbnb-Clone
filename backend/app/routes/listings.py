@@ -1,7 +1,6 @@
 from datetime import date
 from decimal import Decimal
 from io import BytesIO
-from pathlib import Path
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status, File, UploadFile
@@ -13,6 +12,7 @@ from app.database import get_db
 from app.dependencies.auth import require_role
 from app.models import Amenity, Booking, Listing, ListingImage, User
 from app.schemas.listing import ListingCreate, ListingUpdate, ListingResponse, AmenityResponse
+from app.storage import LISTING_UPLOAD_DIR
 
 router = APIRouter(prefix="/api/listings", tags=["Listings"])
 
@@ -95,7 +95,7 @@ def create_listing(
     return get_listing_or_404(db, listing.id)
 
 
-UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads" / "listings"
+UPLOAD_DIR = LISTING_UPLOAD_DIR
 MAX_IMAGE_SIZE = 5 * 1024 * 1024
 MAX_IMAGES_PER_REQUEST = 10
 ALLOWED_IMAGE_FORMATS = {

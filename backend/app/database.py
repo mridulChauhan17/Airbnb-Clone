@@ -1,9 +1,7 @@
-﻿from pathlib import Path
-
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DATABASE_PATH = Path(__file__).resolve().parent.parent / "staybnb.db"
+from app.storage import DATABASE_PATH
 
 DATABASE_URL = f"sqlite:///{DATABASE_PATH.as_posix()}"
 

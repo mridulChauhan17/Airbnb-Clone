@@ -1,16 +1,14 @@
-﻿from fastapi import FastAPI
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pathlib import Path
+
+from app.storage import UPLOAD_DIR
 
 from app.routes.auth import router as auth_router
 from app.routes.listings import router as listings_router
 from app.routes.bookings import router as bookings_router
 from app.routes.reviews import router as reviews_router
 from app.routes.favorites import router as favorites_router
-
-UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
-UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(
     title="Staybnb API",
