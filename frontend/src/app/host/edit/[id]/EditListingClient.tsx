@@ -13,6 +13,7 @@ import {
   getAmenities,
   getStoredAccessToken,
   updateListing,
+  uploadListingImages,
 } from "@/lib/api";
 import { listingCategories, type ApiAmenity, type ApiListing } from "@/types/listing-api";
 import { resolveImageUrl } from "@/lib/images";
@@ -52,6 +53,8 @@ export default function EditListingPage() {
   const [propertyType, setPropertyType] = useState("Apartment");
   const [category, setCategory] = useState("");
   const [imageText, setImageText] = useState("");
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [filePreviews, setFilePreviews] = useState<{ name: string; url: string }[]>([]);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -62,11 +65,21 @@ export default function EditListingPage() {
     .filter((url) => {
       try {
         const parsed = new URL(url);
-        return parsed.protocol === "https:" || parsed.protocol === "http:";
+        return url.startsWith("/uploads/") || parsed.protocol === "https:" || parsed.protocol === "http:";
       } catch {
         return false;
       }
     });
+
+  useEffect(() => {
+    const previews = selectedFiles.map((file) => ({
+      name: file.name,
+      url: URL.createObjectURL(file),
+    }));
+    setFilePreviews(previews);
+
+    return () => previews.forEach((preview) => URL.revokeObjectURL(preview.url));
+  }, [selectedFiles]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -166,7 +179,23 @@ export default function EditListingPage() {
     }
 
     if (imageText.trim() && imageUrls.length === 0) {
-      setError("Please enter valid HTTP or HTTPS image URLs, or clear the photo field.");
+      setError("Please enter valid image URLs, or clear the photo field.");
+      return;
+    }
+
+    if (selectedFiles.length > 10) {
+      setError("You can upload a maximum of 10 photos at once.");
+      return;
+    }
+
+    const invalidFile = selectedFiles.find(
+      (file) =>
+        !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+        file.size > 5 * 1024 * 1024
+    );
+
+    if (invalidFile) {
+      setError("Use JPG, PNG or WebP images, each no larger than 5 MB.");
       return;
     }
 
@@ -188,6 +217,10 @@ export default function EditListingPage() {
         amenities: selectedAmenities,
         image_urls: imageUrls,
       });
+
+      if (selectedFiles.length > 0) {
+        await uploadListingImages(token, listingId, selectedFiles);
+      }
 
       router.push("/host");
       router.refresh();
@@ -354,7 +387,34 @@ export default function EditListingPage() {
             <div className="mt-6">
               <label htmlFor="images" className="mb-2 block text-sm font-medium text-gray-700">Image URLs (one URL per line)</label>
               <textarea id="images" rows={5} value={imageText} onChange={(e) => setImageText(e.target.value)} placeholder={"https://example.com/property-1.jpg\nhttps://example.com/property-2.jpg"} className="w-full resize-y rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-100" />
-              <p className="mt-2 text-xs text-gray-400">Only valid HTTP and HTTPS URLs are included. Use direct image links.</p>
+              <p className="mt-2 text-xs text-gray-400">Use direct HTTP/HTTPS image links, one per line.</p>
+            </div>
+
+            <div className="mt-6">
+              <label htmlFor="property-files" className="mb-2 block text-sm font-medium text-gray-700">
+                Or choose photos from your device
+              </label>
+              <input
+                id="property-files"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={(event) => setSelectedFiles(Array.from(event.target.files ?? []))}
+                className="block w-full rounded-xl border border-gray-300 bg-white p-3 text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-rose-50 file:px-4 file:py-2 file:font-semibold file:text-rose-600"
+              />
+              <p className="mt-2 text-xs text-gray-400">
+                JPG, PNG or WebP ? Maximum 5 MB each ? Up to 10 photos per upload.
+              </p>
+              {filePreviews.length > 0 && (
+                <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  {filePreviews.map((file, index) => (
+                    <div key={`${file.name}-${index}`} className="overflow-hidden rounded-xl border border-gray-200">
+                      <img src={file.url} alt={file.name} className="h-32 w-full object-cover" />
+                      <p className="truncate px-2 py-2 text-xs text-gray-600">{file.name}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {imageUrls.length > 0 && (

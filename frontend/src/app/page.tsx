@@ -11,6 +11,7 @@ import SearchBar from "@/components/SearchBar";
 import CategoryBar from "@/components/CategoryBar";
 import ListingCard from "@/components/ListingCard";
 import Footer from "@/components/Footer";
+import { resolveImageUrl } from "@/lib/images";
 
 const demoListingsById = new Map(
   demoListings.map((listing) => [listing.id, listing])
@@ -31,7 +32,7 @@ function mapApiListing(apiListing: ApiListing): Listing {
     pricePerNight: Number(apiListing.price_per_night),
     rating: demoListing?.rating ?? null,
     category: apiListing.category ?? demoListing?.category ?? "All stays",
-    imageUrl: coverImage?.image_url ?? demoListing?.imageUrl ?? "",
+    imageUrl: coverImage?.image_url ? resolveImageUrl(coverImage.image_url) : demoListing?.imageUrl ?? "",
     isGuestFavorite: demoListing?.isGuestFavorite ?? false,
     hostName: apiListing.host?.full_name ?? "Staybnb host",
     bedrooms: apiListing.bedrooms,
@@ -460,6 +461,7 @@ export default function Home() {
     </main>
   );
 }
+
 
 
 

@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useEffect, useState } from "react";
@@ -278,7 +278,7 @@ export default function HostDashboardPage() {
         <main className="flex min-h-[70vh] items-center justify-center bg-[#fafafa] px-5 py-12">
           <div className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm sm:p-10">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#fff0f2] text-3xl">
-              🏡
+              ðŸ¡
             </div>
             <p className="mt-6 text-sm font-semibold tracking-wider text-[#FF385C]">
               BECOME A HOST
@@ -757,3 +757,4 @@ export default function HostDashboardPage() {
     </>
   );
 }
+
