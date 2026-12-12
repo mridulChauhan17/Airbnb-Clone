@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   AuthResponse,
   RegisterData,
   User,
@@ -72,6 +72,18 @@ export async function getCurrentUser(token: string): Promise<User> {
   });
 
   return handleResponse<User>(response);
+}
+
+export async function upgradeToHost(token: string): Promise<AuthResponse> {
+  const response = await fetch(`${getApiUrl()}/api/auth/become-host`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
+
+  return handleResponse<AuthResponse>(response);
 }
 
 export interface FavoriteResponse {
@@ -413,6 +425,3 @@ export async function getListingReviews(listingId: number): Promise<ApiReview[]>
   });
   return handleResponse<ApiReview[]>(response);
 }
-
-
-

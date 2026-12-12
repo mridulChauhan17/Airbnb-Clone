@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -9,6 +9,15 @@ import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthProvider";
 import type { UserRole } from "@/types/auth";
 
+function getReturnDestination() {
+  const requested = new URLSearchParams(window.location.search).get("next");
+
+  if (requested && requested.startsWith("/") && !requested.startsWith("//")) {
+    return requested;
+  }
+
+  return "/";
+}
 export default function RegisterPage() {
   const router = useRouter();
   const { register, user, loading } = useAuth();
@@ -40,7 +49,7 @@ export default function RegisterPage() {
         role,
       });
 
-      router.replace("/");
+      router.replace(getReturnDestination());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed.");
     } finally {
@@ -51,7 +60,7 @@ export default function RegisterPage() {
 
   useEffect(() => {
     if (!loading && user) {
-      router.replace("/");
+      router.replace(getReturnDestination());
     }
   }, [loading, user, router]);
 
@@ -189,5 +198,3 @@ export default function RegisterPage() {
     </>
   );
 }
-
-

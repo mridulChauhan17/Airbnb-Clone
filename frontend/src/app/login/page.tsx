@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -8,6 +8,15 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthProvider";
 
+function getReturnDestination() {
+  const requested = new URLSearchParams(window.location.search).get("next");
+
+  if (requested && requested.startsWith("/") && !requested.startsWith("//")) {
+    return requested;
+  }
+
+  return "/";
+}
 export default function LoginPage() {
   const router = useRouter();
   const { login, user, loading } = useAuth();
@@ -25,7 +34,7 @@ export default function LoginPage() {
 
     try {
       await login(email.trim(), password);
-      router.replace("/");
+      router.replace(getReturnDestination());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed.");
     } finally {
@@ -36,7 +45,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!loading && user) {
-      router.replace("/");
+      router.replace(getReturnDestination());
     }
   }, [loading, user, router]);
 
@@ -132,5 +141,3 @@ export default function LoginPage() {
     </>
   );
 }
-
-

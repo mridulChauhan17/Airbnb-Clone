@@ -7,7 +7,12 @@ import {
   useEffect,
   useState,
 } from "react";
-import { getCurrentUser, loginUser, registerUser } from "@/lib/api";
+import {
+  getCurrentUser,
+  loginUser,
+  registerUser,
+  upgradeToHost,
+} from "@/lib/api";
 import type { RegisterData, User } from "@/types/auth";
 
 interface AuthContextType {
@@ -15,6 +20,7 @@ interface AuthContextType {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
+  becomeHost: () => Promise<void>;
   logout: () => void;
 }
 
@@ -48,7 +54,6 @@ export function AuthProvider({
 
       try {
         const currentUser = await getCurrentUser(token);
-
         if (active) setUser(currentUser);
       } catch {
         localStorage.removeItem(TOKEN_KEY);
@@ -76,8 +81,23 @@ export function AuthProvider({
     setUser(result.user);
   }, []);
 
+  const becomeHost = useCallback(async () => {
+    const token = localStorage.getItem(TOKEN_KEY);
+
+    if (!token) {
+      throw new Error("Please log in to continue.");
+    }
+
+    const result = await upgradeToHost(token);
+
+    localStorage.setItem(TOKEN_KEY, result.access_token);
+    setUser(result.user);
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, becomeHost, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

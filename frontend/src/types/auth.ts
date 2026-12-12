@@ -1,4 +1,4 @@
-﻿export type UserRole = "guest" | "host";
+export type UserRole = "guest" | "host" | "admin";
 
 export interface User {
   id: number;

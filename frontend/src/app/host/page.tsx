@@ -43,17 +43,19 @@ function formatDate(value: string) {
 }
 
 function formatPrice(value: number) {
-  return `₹${Number(value).toLocaleString("en-IN")}`;
+  return `â‚¹${Number(value).toLocaleString("en-IN")}`;
 }
 
 export default function HostDashboardPage() {
   const router = useRouter();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, becomeHost } = useAuth();
 
   const [listings, setListings] = useState<ApiListing[]>([]);
   const [reservations, setReservations] = useState<ApiBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [onboardingLoading, setOnboardingLoading] = useState(false);
+  const [onboardingError, setOnboardingError] = useState("");
   const [actionLoadingId, setActionLoadingId] = useState<number | null>(null);
   const [bookingActionLoadingId, setBookingActionLoadingId] = useState<number | null>(null);
 
@@ -178,12 +180,11 @@ export default function HostDashboardPage() {
     if (authLoading) return;
 
     if (!user) {
-      router.replace("/login");
+      router.replace("/login?next=%2Fhost");
       return;
     }
 
     if (user.role !== "host") {
-      router.replace("/");
       return;
     }
 
@@ -240,7 +241,7 @@ export default function HostDashboardPage() {
     listings.map((listing) => [listing.id, listing])
   );
 
-  if (authLoading || (!user && loading)) {
+  if (authLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="animate-spin text-[#FF385C]" size={30} />
@@ -248,8 +249,84 @@ export default function HostDashboardPage() {
     );
   }
 
-  if (!user || user.role !== "host") {
-    return null;
+  if (!user) return null;
+
+  if (user.role === "admin") {
+    return (
+      <>
+        <Navbar />
+        <main className="flex min-h-[65vh] items-center justify-center bg-[#fafafa] px-5 py-12">
+          <div className="max-w-lg rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+            <h1 className="text-2xl font-bold text-[#222222]">Admin account</h1>
+            <p className="mt-3 text-sm text-gray-600">
+              Admin accounts cannot be converted into host accounts.
+            </p>
+            <Link href="/" className="mt-6 inline-flex rounded-xl bg-[#FF385C] px-5 py-3 text-sm font-semibold text-white">
+              Return home
+            </Link>
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
+  }
+
+  if (user.role === "guest") {
+    return (
+      <>
+        <Navbar />
+        <main className="flex min-h-[70vh] items-center justify-center bg-[#fafafa] px-5 py-12">
+          <div className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm sm:p-10">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#fff0f2] text-3xl">
+              🏡
+            </div>
+            <p className="mt-6 text-sm font-semibold tracking-wider text-[#FF385C]">
+              BECOME A HOST
+            </p>
+            <h1 className="mt-2 text-3xl font-bold text-[#222222]">
+              Start hosting with Staybnb
+            </h1>
+            <p className="mt-4 text-sm leading-6 text-gray-600">
+              Share your space, welcome guests and manage your property
+              reservations from your own host dashboard.
+            </p>
+
+            {onboardingError && (
+              <p role="alert" className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+                {onboardingError}
+              </p>
+            )}
+
+            <button
+              type="button"
+              disabled={onboardingLoading}
+              onClick={async () => {
+                setOnboardingError("");
+                setOnboardingLoading(true);
+                try {
+                  await becomeHost();
+                } catch (err) {
+                  setOnboardingError(
+                    err instanceof Error ? err.message : "Unable to activate host account."
+                  );
+                } finally {
+                  setOnboardingLoading(false);
+                }
+              }}
+              className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF385C] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#e31c5f] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {onboardingLoading && <Loader2 size={18} className="animate-spin" />}
+              {onboardingLoading ? "Activating host account..." : "Become a host"}
+            </button>
+
+            <p className="mt-4 text-xs text-gray-500">
+              Your existing account will be upgraded. You do not need to register again.
+            </p>
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
   }
 
   return (
@@ -596,7 +673,7 @@ export default function HostDashboardPage() {
                                 </td>
 
                                 <td className="px-5 py-4 whitespace-nowrap text-gray-600">
-                                  {formatDate(booking.check_in)} –{" "}
+                                  {formatDate(booking.check_in)} â€“{" "}
                                   {formatDate(booking.check_out)}
                                 </td>
 
