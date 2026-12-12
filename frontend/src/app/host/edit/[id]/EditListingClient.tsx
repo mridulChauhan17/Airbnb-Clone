@@ -245,7 +245,7 @@ export default function EditListingPage() {
     );
   }
 
-  if (!listing || error) {
+  if (!listing) {
     return (
       <main className="min-h-screen bg-[#fafafa]">
         <Navbar />
