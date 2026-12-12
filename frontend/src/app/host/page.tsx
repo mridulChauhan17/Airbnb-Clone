@@ -43,7 +43,7 @@ function formatDate(value: string) {
 }
 
 function formatPrice(value: number) {
-  return `â‚¹${Number(value).toLocaleString("en-IN")}`;
+  return `\u20B9${Number(value).toLocaleString("en-IN")}`;
 }
 
 export default function HostDashboardPage() {
@@ -673,7 +673,7 @@ export default function HostDashboardPage() {
                                 </td>
 
                                 <td className="px-5 py-4 whitespace-nowrap text-gray-600">
-                                  {formatDate(booking.check_in)} â€“{" "}
+                                  {formatDate(booking.check_in)}{" \u2013 "}
                                   {formatDate(booking.check_out)}
                                 </td>
 
