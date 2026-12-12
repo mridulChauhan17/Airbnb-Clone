@@ -133,7 +133,12 @@ export default function Navbar() {
                 )}
                 <div className="my-1 border-t border-gray-200" />
                 <Link href="/host" onClick={() => setMenuOpen(false)} className="block px-4 py-3 text-sm hover:bg-gray-50">{user?.role === "host" ? "Host dashboard" : "Become a host"}</Link>
-                <Link href="/" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-gray-50"><Search size={16} />Explore homes</Link>
+                <Link href="/coming-soon/messaging" onClick={() => setMenuOpen(false)} className="block px-4 py-3 text-sm hover:bg-gray-50">Messages <span className="ml-1 text-xs text-[#FF385C]">Coming soon</span></Link>
+<Link href="/coming-soon/map" onClick={() => setMenuOpen(false)} className="block px-4 py-3 text-sm hover:bg-gray-50">Explore map <span className="ml-1 text-xs text-[#FF385C]">Coming soon</span></Link>
+<Link href="/coming-soon/verification" onClick={() => setMenuOpen(false)} className="block px-4 py-3 text-sm hover:bg-gray-50">Identity verification <span className="ml-1 text-xs text-[#FF385C]">Coming soon</span></Link>
+<Link href="/coming-soon/payments" onClick={() => setMenuOpen(false)} className="block px-4 py-3 text-sm hover:bg-gray-50">Payment methods <span className="ml-1 text-xs text-[#FF385C]">Coming soon</span></Link>
+<div className="my-1 border-t border-gray-200" />
+<Link href="/" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-gray-50"><Search size={16} />Explore homes</Link>
               </div>
             )}
           </div>
