@@ -244,6 +244,14 @@ export interface ListingCreateData {
 
 export type ListingUpdateData = Partial<ListingCreateData>;
 
+export async function getAllListingsForAdmin(token: string): Promise<ApiListing[]> {
+  const response = await fetch(`${getApiUrl()}/api/listings/admin/all`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+
+  return handleResponse<ApiListing[]>(response);
+}
 export async function getMyListings(token: string): Promise<ApiListing[]> {
   const response = await fetch(`${getApiUrl()}/api/listings/mine`, {
     headers: { Authorization: `Bearer ${token}` },
