@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -48,6 +49,7 @@ export default function NewListingPage() {
   const [category, setCategory] = useState("");
   const [imageText, setImageText] = useState("");
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [filePreviews, setFilePreviews] = useState<
     { name: string; url: string }[]
   >([]);
@@ -128,6 +130,20 @@ export default function NewListingPage() {
     );
   }
 
+
+  function removeSelectedFile(index: number) {
+    const updatedFiles = selectedFiles.filter(
+      (_, fileIndex) => fileIndex !== index
+    );
+
+    setSelectedFiles(updatedFiles);
+
+    if (fileInputRef.current) {
+      const transfer = new DataTransfer();
+      updatedFiles.forEach((file) => transfer.items.add(file));
+      fileInputRef.current.files = transfer.files;
+    }
+  }
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -489,6 +505,7 @@ export default function NewListingPage() {
                 Or upload photos from your computer
               </label>
               <input
+                ref={fileInputRef}
                 id="localImages"
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -506,7 +523,10 @@ export default function NewListingPage() {
             {filePreviews.length > 0 && (
               <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {filePreviews.map((preview, index) => (
-                  <div key={`${preview.name}-${index}`} className="overflow-hidden rounded-xl border border-gray-200">
+                  <div
+                    key={`${preview.name}-${index}`}
+                    className="relative overflow-hidden rounded-xl border border-gray-200"
+                  >
                     <Image
                       src={preview.url}
                       alt={`Uploaded photo preview ${index + 1}`}
@@ -515,6 +535,17 @@ export default function NewListingPage() {
                       unoptimized
                       className="h-48 w-full object-cover"
                     />
+
+                    <button
+                      type="button"
+                      onClick={() => removeSelectedFile(index)}
+                      aria-label={`Remove ${preview.name}`}
+                      title="Remove photo"
+                      className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-gray-800 shadow-md transition hover:scale-105 hover:bg-rose-500 hover:text-white"
+                    >
+                      <X size={20} />
+                    </button>
+
                     <p className="truncate px-3 py-2 text-xs text-gray-500">
                       {preview.name}
                     </p>
