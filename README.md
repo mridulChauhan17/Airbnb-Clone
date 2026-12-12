@@ -1,106 +1,294 @@
-<<<<<<< HEAD
-# Airbnb-Clone
-=======
-# Staybnb — Full-stack vacation rental marketplace
+# Staybnb — Full-Stack Vacation Rental Marketplace
 
-Staybnb is a Next.js + React frontend backed by a FastAPI + SQLAlchemy API and SQLite database.
+A full-stack vacation rental marketplace inspired by Airbnb, built with **Next.js, React, FastAPI, and SQLite**. Staybnb allows guests to discover properties, manage wishlists, and request bookings, while hosts can create and manage property listings and reservations.
 
-## Project structure
+<p align="center">
 
-- `frontend/` — Next.js 16, React 19, TypeScript and Tailwind CSS.
-- `backend/` — FastAPI, SQLAlchemy, Pydantic, JWT authentication and image uploads.
-- `backend/staybnb.db` — included SQLite development database with demo listings and data.
-- `backend/uploads/listings/` — local listing image uploads.
+  **[🌐 Live Demo](https://airbnb-clone-iota-orpin.vercel.app/)**
 
-## Requirements
+</p>
+
+---
+
+## Overview
+
+Staybnb is designed to provide an Airbnb-inspired property discovery and booking experience with separate workflows for guests and hosts.
+
+The application combines a responsive Next.js frontend with a FastAPI backend and persistent SQLite storage.
+
+## Features
+
+### 🏡 Property Discovery
+- Browse vacation rental listings.
+- Search properties by destination, dates, and guest count.
+- Explore property categories.
+- Filter by price, property type, and amenities.
+- Navigate listings using pagination.
+- View detailed property information.
+
+### 📸 Property Details
+- Property photo gallery with lightbox.
+- Host information and property descriptions.
+- Amenities and guest capacity.
+- Availability-aware booking interface.
+- Property reviews.
+
+### 👤 Guest Features
+- User registration and authentication.
+- Guest and host account roles.
+- Save properties to a wishlist.
+- Submit booking requests.
+- View booking history through My Trips.
+- Cancel existing bookings.
+
+### 🏠 Host Features
+- Create and publish property listings.
+- Upload property images or provide image URLs.
+- Edit existing listings.
+- Deactivate and reactivate properties.
+- Manage guest reservations.
+- Confirm or reject booking requests.
+
+### 🔐 Backend and Data Management
+- RESTful API built with FastAPI.
+- JWT-based authentication.
+- SQLAlchemy ORM.
+- Persistent SQLite database.
+- Booking conflict validation.
+- Separate backend modules for authentication, listings, bookings, reviews, and favorites.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js 16, React 19 |
+| Language | TypeScript |
+| Styling | Tailwind CSS |
+| Backend | Python, FastAPI |
+| Database | SQLite |
+| ORM | SQLAlchemy |
+| Validation | Pydantic |
+| Authentication | JWT |
+| Image Handling | Local uploads and image URLs |
+| Deployment | Vercel (frontend), Railway (backend) |
+
+---
+
+## Project Structure
+
+```text
+Staybnb/
+│
+├── frontend/
+│   ├── src/
+│   │   ├── app/
+│   │   ├── components/
+│   │   └── lib/
+│   ├── public/
+│   ├── package.json
+│   └── .env.example
+│
+├── backend/
+│   ├── app/
+│   │   ├── routes/
+│   │   │   ├── auth.py
+│   │   │   ├── listings.py
+│   │   │   ├── bookings.py
+│   │   │   ├── reviews.py
+│   │   │   └── favorites.py
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── utils/
+│   │   └── main.py
+│   ├── uploads/
+│   ├── requirements.txt
+│   └── .env.example
+│
+└── README.md
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+Make sure you have installed:
 
 - Python 3.11 or newer
-- Node.js 20.9 or newer (Node 22 LTS recommended)
+- Node.js 20.9 or newer (Node.js 22 LTS recommended)
 - npm
+- Git
 
-## 1. Backend setup (Windows PowerShell)
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/mridulChauhan17/Airbnb-Clone.git
+cd Airbnb-Clone
+```
+
+### 2. Backend Setup
+
+Open a terminal:
 
 ```powershell
 cd backend
+
 py -3.12 -m venv .venv
+
 .\.venv\Scripts\Activate.ps1
+
 python -m pip install --upgrade pip
+
 pip install -r requirements.txt
+
 Copy-Item .env.example .env
 ```
 
-Generate a private JWT secret and replace `SECRET_KEY` in `backend/.env`:
+Generate a secure JWT secret:
 
 ```powershell
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Start the API from the `backend` directory:
+Add the generated secret to `backend/.env` by updating `SECRET_KEY`.
+
+Start the backend:
 
 ```powershell
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-API health: http://127.0.0.1:8000/api/health  
-Interactive API docs: http://127.0.0.1:8000/docs
+Backend API:
 
-The database file is `backend/staybnb.db`. Back it up before running migrations or changing data.
+- API: http://127.0.0.1:8000
+- Health Check: http://127.0.0.1:8000/api/health
+- Interactive API Documentation: http://127.0.0.1:8000/docs
 
-## 2. Frontend setup (new terminal)
+### 3. Frontend Setup
+
+Open another terminal:
 
 ```powershell
 cd frontend
+
 npm ci
+
 Copy-Item .env.example .env.local
+
 npm run dev
 ```
 
-Open http://localhost:3000.
+Configure the frontend environment variable in `frontend/.env.local`:
 
-The frontend environment variable `NEXT_PUBLIC_API_URL` must point to the FastAPI server. The included example uses `http://localhost:8000`.
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
 
-## Demo data and accounts
+Start the frontend:
 
-The included database is a development snapshot. Existing demo users and records are preserved. For security, no `.env` files or JWT secrets are included in this archive. If you do not know a demo user's password, register a new account through the UI. Choose the guest or host role as appropriate.
+```bash
+npm run dev
+```
 
-## Included functionality
+Open the application:
 
-- Airbnb-inspired explore header with All, Homes, Experiences and Services navigation, a pill-shaped destination/date/guest search bar, listing cards, category selection, price/property-type/amenity filters, and pagination.
-- Experiences and Services navigation routes with clear Coming Soon placeholder pages (per assignment allowance).
-- Listing details with host information, amenities, availability-aware booking panel, photo gallery/lightbox, and reviews.
-- Guest registration/login, wishlist/favorites, booking requests, cancellation and My Trips.
-- Host listing creation, photo URL/local image upload, edit/deactivate/reactivate, dashboard and reservation management.
-- FastAPI endpoints for authentication, listings, bookings, reviews and favorites.
-- SQLite persistence for listings, images, users, bookings, reviews and favorites.
+**http://localhost:3000**
 
-## Notes and limitations
+---
 
-- Payments are simulated; no payment processor is connected.
-- Booking creation creates a pending booking request. Hosts can confirm or reject it.
-- The explore search now sends check-in/check-out to the API so listings with overlapping pending or confirmed reservations are excluded.
-- Reviews can be created only for completed bookings.
-- Experiences and Services are placeholder sections; their booking/catalog workflows are not implemented.
-- Email, SMS, maps/geocoding and production hosting are not configured.
-- Run the backend test suite and frontend lint/build in your own environment before deployment.
+## Booking Workflow
 
-## Run tests
+Staybnb implements a request-based booking workflow.
 
-Backend (from `backend/`):
+1. A guest selects a property and booking dates.
+2. The application validates availability and guest capacity.
+3. A booking request is created with a pending status.
+4. The host can confirm or reject the request.
+5. Guests can view and manage their bookings.
 
-```powershell
+The backend checks for overlapping pending or confirmed bookings to prevent conflicting reservations.
+
+---
+
+## API Overview
+
+The backend exposes REST API endpoints organized into the following modules:
+
+| Module | Responsibility |
+|---|---|
+| Authentication | Registration, login, user authentication |
+| Listings | Property creation, retrieval, updating and management |
+| Bookings | Booking requests, cancellation and reservations |
+| Reviews | Property reviews |
+| Favorites | Wishlist and saved properties |
+
+Interactive endpoint documentation is available at:
+
+`http://127.0.0.1:8000/docs`
+
+---
+
+## Testing
+
+### Backend
+
+Run from the `backend/` directory:
+
+```bash
 pytest
 ```
 
-Frontend (from `frontend/`):
+### Frontend
 
-```powershell
+Run from the `frontend/` directory:
+
+```bash
 npm run lint
 npm run build
 ```
 
-## Security
+---
 
-- Never commit `.env`, `.env.local`, database credentials, API keys or production secrets.
-- Replace the development JWT secret before sharing or deploying.
-- Use HTTPS, a production database, rate limiting, backups and proper migrations before public deployment.
->>>>>>> ff404f5 (Complete Staybnb Airbnb Clone project)
+## Current Limitations
+
+- Payments are simulated; no real payment gateway is integrated.
+- Booking requests require host confirmation or rejection.
+- Experiences and Services are placeholder sections.
+- Email and SMS notifications are not configured.
+- Maps and geocoding integrations are not configured.
+
+---
+
+## Security Notes
+
+- Keep `.env` and `.env.local` files private.
+- Never commit API keys, JWT secrets, or production credentials.
+- Replace development secrets before deployment.
+- Use HTTPS and secure production configuration.
+- Maintain regular database backups.
+- Use appropriate database migrations for production updates.
+
+---
+
+## Author
+
+**Mridul Chauhan**
+
+Full-Stack Developer | Computer Science Engineering
+
+**Project:** Staybnb — Full-Stack Vacation Rental Marketplace
+
+**Live Application:** https://airbnb-clone-iota-orpin.vercel.app/
+
+**GitHub:** https://github.com/mridulChauhan17/Airbnb-Clone
+
+---
+
+<p align="center">
+
+  Built with ❤️ by **Mridul Chauhan**
+
+</p>
