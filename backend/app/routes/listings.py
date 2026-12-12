@@ -96,12 +96,13 @@ def create_listing(
 
 
 UPLOAD_DIR = LISTING_UPLOAD_DIR
-MAX_IMAGE_SIZE = 5 * 1024 * 1024
+MAX_IMAGE_SIZE = 20 * 1024 * 1024
 MAX_IMAGES_PER_REQUEST = 10
 ALLOWED_IMAGE_FORMATS = {
     "JPEG": ".jpg",
     "PNG": ".png",
     "WEBP": ".webp",
+    "GIF": ".gif",
 }
 
 
@@ -157,7 +158,7 @@ async def upload_listing_images(
         except Exception:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Only valid JPEG, PNG, and WebP images are accepted.",
+                detail="Only valid JPEG, PNG, WebP, and GIF images are accepted.",
             )
 
         filename = f"{uuid4().hex}{ALLOWED_IMAGE_FORMATS[image_format]}"

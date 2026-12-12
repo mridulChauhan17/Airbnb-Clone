@@ -190,12 +190,12 @@ export default function EditListingPage() {
 
     const invalidFile = selectedFiles.find(
       (file) =>
-        !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-        file.size > 5 * 1024 * 1024
+        !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type) ||
+        file.size > 20 * 1024 * 1024
     );
 
     if (invalidFile) {
-      setError("Use JPG, PNG or WebP images, each no larger than 5 MB.");
+      setError("Use JPG, PNG, WebP or GIF images, each no larger than 20 MB.");
       return;
     }
 
@@ -265,6 +265,7 @@ export default function EditListingPage() {
       <Navbar />
 
       <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
+
         <Link href="/host" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-black">
           <span aria-hidden="true">←</span> Back to host dashboard
         </Link>
@@ -397,14 +398,27 @@ export default function EditListingPage() {
               <input
                 id="property-files"
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/jpeg,image/png,image/webp,image/gif"
                 multiple
                 onChange={(event) => setSelectedFiles(Array.from(event.target.files ?? []))}
                 className="block w-full rounded-xl border border-gray-300 bg-white p-3 text-sm file:mr-4 file:rounded-lg file:border-0 file:bg-rose-50 file:px-4 file:py-2 file:font-semibold file:text-rose-600"
               />
               <p className="mt-2 text-xs text-gray-400">
-                JPG, PNG or WebP ? Maximum 5 MB each ? Up to 10 photos per upload.
+                JPG, PNG, WebP or GIF • Maximum 20 MB each • Up to 10 photos per upload.
               </p>
+              {selectedFiles.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedFiles([]);
+                    const input = document.getElementById("property-files") as HTMLInputElement | null;
+                    if (input) input.value = "";
+                  }}
+                  className="mt-3 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                >
+                  Remove selected photos
+                </button>
+              )}
               {filePreviews.length > 0 && (
                 <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {filePreviews.map((file, index) => (
