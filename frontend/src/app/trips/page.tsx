@@ -4,11 +4,13 @@ import { resolveImageUrl } from "@/lib/images";
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   CalendarDays,
   MapPin,
   Users,
   Moon,
+  ArrowLeft,
   ArrowRight,
   XCircle,
   LoaderCircle,
@@ -57,6 +59,7 @@ function getStatusStyle(status: string) {
 }
 
 export default function TripsPage() {
+  const router = useRouter();
   const { user, loading } = useAuth();
 
   const [trips, setTrips] = useState<Trip[]>([]);
@@ -242,6 +245,20 @@ export default function TripsPage() {
   return (
     <main className="mx-auto min-h-screen w-full max-w-6xl px-5 py-10 sm:px-8">
       <div className="mb-9">
+        <button
+          type="button"
+          onClick={() => {
+            if (window.history.length > 1) {
+              router.back();
+            } else {
+              router.push("/");
+            }
+          }}
+          className="mb-6 inline-flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-[#FF385C] hover:text-[#FF385C]"
+        >
+          <ArrowLeft size={17} />
+          Back
+        </button>
         <p className="text-sm font-semibold uppercase tracking-wider text-[#FF385C]">
           Staybnb travel
         </p>
