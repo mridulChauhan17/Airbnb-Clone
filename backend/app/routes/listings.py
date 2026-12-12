@@ -1,4 +1,4 @@
-﻿from datetime import date
+from datetime import date
 from decimal import Decimal
 from io import BytesIO
 from uuid import uuid4
@@ -315,19 +315,6 @@ def get_my_listings(
 def get_amenities(db: Session = Depends(get_db)):
     return list(db.scalars(select(Amenity).order_by(Amenity.name)).all())
 
-
-@router.get("/admin/all", response_model=list[ListingResponse])
-def get_all_listings_for_admin(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_role("admin")),
-):
-    statement = (
-        select(Listing)
-        .options(*listing_options())
-        .order_by(Listing.created_at.desc())
-    )
-
-    return list(db.scalars(statement).all())
 
 @router.get("/{listing_id}", response_model=ListingResponse)
 def get_listing(
