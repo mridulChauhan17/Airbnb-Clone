@@ -270,7 +270,7 @@ export default function BookingPanel({ listing }: BookingPanelProps) {
             <span>₹{subtotal.toLocaleString("en-IN")}</span>
           </div>
           <p className="text-xs text-gray-500">
-            Final charges are calculated by the backend.
+            Please review your stay dates and guest details before confirming your reservation.
           </p>
         </div>
       )}
