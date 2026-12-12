@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
@@ -256,7 +256,7 @@ export default function Home() {
                 htmlFor="min-price"
                 className="mb-2 block text-sm font-medium text-gray-700"
               >
-                Minimum price (â‚¹)
+                Minimum price ({"\u20B9"})
               </label>
               <input
                 id="min-price"
@@ -275,7 +275,7 @@ export default function Home() {
                 htmlFor="max-price"
                 className="mb-2 block text-sm font-medium text-gray-700"
               >
-                Maximum price (â‚¹)
+                Maximum price ({"\u20B9"})
               </label>
               <input
                 id="max-price"
